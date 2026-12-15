@@ -1,10 +1,16 @@
 
 const express = require("express");
-require("dotenv").config();
+const path = require("path");
+
+require("dotenv").config({
+    path: path.join(__dirname, ".env")
+});
+
+const connectDB = require("./config/db");
+const productRoutes = require("./routes/productRoutes");
 
 const app = express();
 
-// Middleware
 app.use(express.json());
 
 // Home route
@@ -12,9 +18,17 @@ app.get("/", (req, res) => {
     res.send("E-Commerce API is running!");
 });
 
-// Server
+// Product Routes
+app.use("/api/products", productRoutes);
+
 const PORT = process.env.PORT || 3005;
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+const startServer = async () => {
+    await connectDB();
+
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+};
+
+startServer();
